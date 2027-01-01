@@ -1,0 +1,12 @@
+{
+  "name": "duplicity-client",
+  "version": "0.1.0",
+  "license": "UNLICENSE",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
+  }
+}

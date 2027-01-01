@@ -1,0 +1,16 @@
+{
+  "name": "duplicity",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/agent/main.ts",
+  "type": "module",
+  "scripts": {
+    "build": "frida-compile src/agent/main.ts -o out/agent.js -c",
+    "watch": "frida-compile src/agent/main.ts -o out/agent.js -w"
+  },
+  "devDependencies": {
+    "@types/frida-gum": "^19.0.0",
+    "@types/node": "^18.14.0",
+    "frida-java-bridge": "7.0.13"
+  }
+}

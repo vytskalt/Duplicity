@@ -1,0 +1,43 @@
+#!/bin/sh
+log=info
+for arg in "$@"; do
+    if [ "$arg" = "--debug" ]; then
+        echo Enabling debug
+        log=trace
+    fi
+
+    if [ "$arg" = "--bg" ]; then
+        run_in_bg=true
+    fi
+
+    if [ "$arg" = "--kill" ]; then
+        kill_existing=true
+    fi
+
+    if [ "$arg" = "--help" ]; then
+        echo "Usage: ./start [--debug] [--bg]"
+        echo "  --debug: show all logs"
+        echo "  --bg: start server in background"
+        echo "  --kill: kill existing server, don't start"
+        exit 0
+    fi
+done
+
+existing="$(pidof duplicity-server)"
+if [ -n "$existing" ]; then
+    echo "Killing existing server at pid $existing"
+    kill "$existing"
+fi
+
+if [ -n "$kill_existing" ]; then
+    exit 0
+fi
+
+if [ -n "$run_in_bg" ]; then
+    echo Starting server in background
+    # log file is always trace
+    setsid nohup ./duplicity-server </dev/null >>/dev/null 2>&1 &
+else
+    DUPLICITY_LOG="$log" exec ./duplicity-server
+fi
+
