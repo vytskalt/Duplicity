@@ -1,7 +1,7 @@
 {
-  "created_at": "",
+  "created_at": "2027-01-02T10:15:00",
   "description": "",
-  "download_url": "",
-  "signature_download_url": "",
-  "version": ""
+  "download_url": "https://github.com/vytskalt/Duplicity/releases/download/0.1.0/duplicity-patches-0.1.0.mpp",
+  "version": "0.1.0",
+  "public_key": "gv0bDJ4yPPIbLtZol7jjd+WbT9GlH0uQovmHqWF7C1o="
 }

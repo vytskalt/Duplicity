@@ -49,51 +49,11 @@ animalsniffer {
     sourceSets = emptyList()
 }
 
-// The Morphe patches plugin stamps manifests and the patch-classes zip entry with
-// the current time. Normalize them so the .mpp files are byte-for-byte reproducible.
-class NormalizeJarTimestampsAction(private val archiveFile: File) : Action<Task> {
-    override fun execute(task: Task) {
-        val file = archiveFile
-        // 1980-02-01T00:00:00, matching Gradle's reproducible archive timestamp.
-        val fixedTime = LocalDateTime.of(1980, 2, 1, 0, 0)
-        val temp = File(file.parentFile, "${file.name}.tmp")
-
-        ZipFile(file).use { zip ->
-            ZipOutputStream(temp.outputStream()).use { out ->
-                for (entry in zip.entries()) {
-                    val normalized = ZipEntry(entry.name).apply {
-                        method = ZipEntry.DEFLATED
-                        timeLocal = fixedTime
-                    }
-                    out.putNextEntry(normalized)
-                    if (!entry.isDirectory) {
-                        zip.getInputStream(entry).use { it.copyTo(out) }
-                    }
-                    out.closeEntry()
-                }
-            }
-        }
-
-        if (!temp.renameTo(file)) {
-            file.delete()
-            check(temp.renameTo(file)) { "Failed to replace ${file.path}" }
-        }
-    }
-}
-
 tasks {
     val patchesFile = jar.flatMap { it.archiveFile }
 
     withType<Jar>().configureEach {
         manifest.attributes["Timestamp"] = "0"
-    }
-
-    named<Jar>("jar") {
-        doLast(NormalizeJarTimestampsAction(patchesFile.get().asFile))
-    }
-
-    named("buildAndroid") {
-        doLast(NormalizeJarTimestampsAction(patchesFile.get().asFile))
     }
 
     // Runs D8 on every class in the patches file (the patches and all bundled dependencies)

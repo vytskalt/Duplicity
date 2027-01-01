@@ -92,7 +92,7 @@ Then you need to get root on this device. It can be through an exploit, or some 
 
 ## Setup
 
-WIP
+https://github.com/user-attachments/assets/5b300742-b88c-4d9a-b416-b3568f888803
 
 ## Detectability
 
