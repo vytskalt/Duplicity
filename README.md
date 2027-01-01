@@ -62,11 +62,11 @@ There are [3 tiers](https://developer.android.com/google/play/integrity/verdicts
 
 On Android 13+, aside from a bunch of heuristics, meeting `DEVICE` and `STRONG` integrity requires a hardware attestation proof the device is running a stock OS with a locked bootloader.
 
-Current community fixes rely on leaked TEE keys for hardware attestation and spoofing to workaround other checks. These approaches are a dead end. Google can clearly see thousands of devices using the same attestation private key and frequently blacklists them. Google also sends an overwhelming amount of device data and can update their heuristics at any point to block any bypass attempts at a larger scale.
+Current community fixes rely on leaked TEE keys for hardware attestation and system-level spoofing to workaround other checks. These approaches are a losing game. Google can clearly see thousands of devices using the same attestation private key and frequently blacklists them. Google also sends an overwhelming amount of device data and can update their heuristics at any point to block any bypass attempts at a larger scale.
 
-Duplicity doesn't try to spoof a certified device. It already runs on a certified device. This is possible because hardware attestation only proves that the device *booted* a certified OS, not that it wasn't compromised after the fact. If you gain root access on a certified device at runtime, it's game over for Google. You can mint valid integrity tokens and hardware attestation proofs for any application you want.
+Duplicity doesn't try to spoof a certified device. It already runs on a certified device. This is possible because hardware attestation only proves that the device *booted* a certified OS, not that it wasn't compromised after the fact. If you gain root access on a certified device at runtime, it's game over for Google. You can mint valid integrity tokens and hardware attestation proofs for any application you want. That's what Duplicity server does: it attaches to the target app using [frida](https://frida.re/), blocks any of its original code from running, and asks Play Store for an integrity token.
 
-Fortunately, most OEM devices are running ancient versions of Android with plenty of security vulnerabilities so it's easy to root them. `DEVICE` integrity (what most apps check for) also passes on devices with 10 years of missing security patches.
+Fortunately, most OEM devices are running ancient versions of Android with plenty of security vulnerabilities so it's easy to root them. `DEVICE` integrity (what most apps check for) passes on devices with 10 years of missing security patches.
 
 ## Project structure
 
@@ -86,11 +86,13 @@ Fortunately, most OEM devices are running ancient versions of Android with plent
 | [Google Pay / Google Wallet](https://play.google.com/store/apps/details?id=com.google.android.apps.walletnfcrel) | ❌ NOT YET           | -                            | [See issue](https://github.com/vytskalt/Duplicity/issues/1) |
 | Any other app                                                                                                    | ❓ Probably (try it) | -                            | -                                                           |
 
+If you try an app that isn't yet explicitly supported, tell me whether it worked so I can document it.
+
 ## Requirements
 
-You need a dedicated device that will be used for generating integrity tokens. It needs to be on the stock OS with a locked bootloader. For STRONG integrity, the device needs a security patch level of anything within the last 12 months. Check using the [Play Integrity API Checker](https://play.google.com/store/apps/details?id=gr.nikolasspyr.integritycheck) app.
+You need a dedicated device that will be used for generating integrity tokens. It needs to be on the stock OS with a locked bootloader. For `STRONG` integrity, the device needs a security patch level of anything within the last 12 months. Check using the [Play Integrity API Checker](https://play.google.com/store/apps/details?id=gr.nikolasspyr.integritycheck) app.
 
-Then you need to get root on this device in `adb shell`. It can be through an [exploit](https://github.com/alex193a/Root-My-Pixel), or some [hardware wizardry](https://bsky.app/profile/retr0.id/post/3mlg4c3am4c27). Any option is fine as long as you can make it leave minimal traces on the device and Play Integrity still passes after you obtained it (clear Play Store app data to ensure you get a fresh verdict).
+Then you need to get root on this device. It can be through an [exploit](https://github.com/alex193a/Root-My-Pixel), or even some [hardware wizardry](https://bsky.app/profile/retr0.id/post/3mlg4c3am4c27). Any option is fine as long as you can make it leave minimal traces on the device and Play Integrity still passes after you obtained root (clear Play Store app data to ensure you get a fresh verdict).
 
 The main things you should ensure:
 - SELinux must be enforcing. It's fine to disable it temporarily and apply some exemptions for Duplicity but you need to enable it again later!
@@ -99,7 +101,7 @@ The main things you should ensure:
 An abliterated DeepSeek model can happily set this up for you, just give it `adb shell`.
 
 > [!WARNING]
-> Make sure you do not put any sensitive data on this device. Rooting will destroy its security!
+> But make sure you do not put any sensitive data on this device. Rooting will destroy its security!
 
 ## Setup
 
@@ -111,7 +113,7 @@ https://github.com/user-attachments/assets/5b300742-b88c-4d9a-b416-b3568f888803
 
 - Set Play Store battery optimization to unrestricted (this makes the server work while the device is off)
 - Download `duplicity-server.tar.gz` and push it to `/data/local/tmp`
-- Extract it, and rename the `duplicity` directory to something unguessable! This is important for stealth, apps can check for the existence of specific names in `/data/local/tmp`, but not list files in the directory.
+- Extract it, and rename the `duplicity` directory to something unguessable. This is important for stealth, apps can check for the existence of specific file names in `/data/local/tmp`, but not list the directory.
 - As root, start the server with `./start`
 - To run in background, run `./start --bg` and then you can quit adb shell
 
@@ -121,12 +123,16 @@ https://github.com/user-attachments/assets/5b300742-b88c-4d9a-b416-b3568f888803
 - Configure the app to connect to the server on the rooted device with the generated auth key. Tailscale is a convenient way to get a direct connection to it
 - Install [Morphe manager](https://morphe.software/) and add the Duplicity source
 - Select any app you want to patch in Morphe and follow the instructions
+- Run the app. Make sure the original app is also installed on the device running the server!
+
+Don't expect it to work the first time, you'll likely need to apply some SELinux exemptions to make the server work depending on the device.
 
 For not yet explicitly supported apps:
 - Download apk of the app you want
 - Verify it's untampered in the Duplicity settings
 - Enable `Expert mode` in Morphe settings
 - Select the apk and enable the `Duplicity universal patch`
+- Run the app
 
 ## Detectability
 
@@ -134,7 +140,7 @@ This approach of relaying integrity requests to a genuine device is essentially 
 
 ## Building
 
-The Nix development shell in this repository provides the required Android SDK and NDK for building everything. Otherwise, you can download the SDK and NDK from [Android Studio](https://developer.android.com/studio).
+The Nix development shell in this repository provides the required Android SDK and NDK for building everything. Otherwise, you can download the SDK and NDK from [Android Studio](https://developer.android.com/studio). You'll also need node.
 
 ```shell
 nix develop

@@ -21,20 +21,19 @@ try {
     const pong = await client.ping();
     console.log(pong.message);
 
-    //const burger = await client.integrityClassicToken({
-    //    packageName: 'com.mcdonalds.mobileapp',
-    //    cloudProjectId: '0',
-    //    nonceB64: btoa(crypto.randomUUID()), // get nonce from mcdonalds server
-    //});
-    //console.log(`McDonalds token: ${burger.token}`);
+    const burger = await client.integrityClassicToken({
+        packageName: 'com.mcdonalds.mobileapp',
+        nonceB64: btoa(crypto.randomUUID()), // get nonce from mcdonalds server
+    });
+    console.log(`McDonalds token: ${burger.token}`);
 
     // warmup is optional
     const warmup: IntegrityStandardWarmupRequest = {
         packageName: 'com.volkswagen.weconnect',
         cloudProjectId: '992914193347',
     };
-    //await client.integrityStandardWarmup(warmup);
-    //console.log('Warmed up Volkswagen');
+    await client.integrityStandardWarmup(warmup);
+    console.log('Warmed up Volkswagen');
 
     const vw = await client.integrityStandardToken({
         ...warmup,
