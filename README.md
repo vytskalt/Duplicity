@@ -1,5 +1,7 @@
 # Duplicity
 
+<img height="1000" alt="Before: Play Integrity doesn't pass. After: passes" src="https://github.com/user-attachments/assets/a7f03ca4-55ea-4d6f-a917-707fec474b49" />
+
 This is a proof-of-concept bypass for the Play Integrity API for uncertified AOSP operating systems like GrapheneOS.
 
 Most other Play Integrity bypasses depend on brittle system-level spoofing methods and leaked TEE keys, which is easily detected and blocked by Google when used at scale.
