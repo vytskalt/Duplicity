@@ -70,11 +70,11 @@ Fortunately, most OEM devices are running ancient versions of Android with plent
 
 ## Project structure
 
-- `server`: server exposing a HTTP REST API for minting Play Integrity tokens for any app (runs on rooted device)
-- `app`: app that listens for Play Integrity requests from other apps and forwards them to the server
-- `patches` & `extensions`: [Morphe](https://morphe.software/) patches for apps to redirect integrity requests to the Duplicity app instead of Play Store
-- `client`: REST API docs and basic TypeScript client. Use it for automating app actions and such
-- `apk-verifier[-cli]`: tool to verify the signature and Play Store stamp of an apk to ensure it hasn't been tampered with before patching. Also available in the app.
+- [server/](https://github.com/vytskalt/Duplicity/tree/main/server): server exposing a HTTP REST API for minting Play Integrity tokens for any app (runs on rooted device)
+- [app/](https://github.com/vytskalt/Duplicity/tree/main/app): app that listens for Play Integrity requests from other apps and forwards them to the server
+- [patches/](https://github.com/vytskalt/Duplicity/tree/main/patches) & [extensions/](https://github.com/vytskalt/Duplicity/tree/main/extensions): [Morphe](https://morphe.software/) patches for apps to redirect integrity requests to the Duplicity app instead of Play Store
+- [client/](https://github.com/vytskalt/Duplicity/tree/main/client): REST API docs and basic TypeScript client. Use it for automating app actions and such
+- [apk-verifier](https://github.com/vytskalt/Duplicity/tree/main/apk-verifier) [\[-cli/\]](https://github.com/vytskalt/Duplicity/tree/main/apk-verifier-cli): tool to verify the signature and Play Store stamp of an apk to ensure it hasn't been tampered with before patching. Also available in the app.
 
 ## App compatibility
 
