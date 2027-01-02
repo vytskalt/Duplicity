@@ -447,7 +447,7 @@ class SettingsActivity : ComponentActivity() {
                 SettingsHeader(stringResource(R.string.section_patching))
                 SettingsEntry(
                     name = stringResource(R.string.morphe_manager),
-                    icon = painterResource(R.drawable.morphe_temp),
+                    icon = painterResource(R.drawable.morphe_logo),
                     isFirst = true,
                     details = when (morpheStatus) {
                         null -> ""

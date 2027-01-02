@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.os.IBinder
 import android.util.Base64
 import android.util.Log
-import android.widget.Toast
 import com.google.android.play.core.integrity.protocol.IIntegrityService
 import com.google.android.play.core.integrity.protocol.IIntegrityServiceCallback
 import com.google.android.play.core.integrity.protocol.IRequestDialogCallback
